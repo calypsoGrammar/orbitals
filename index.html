@@ -3,69 +3,171 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="favicon.ico">
-    <link rel="stylesheet" href="./src/stylesheets/style.css">
-    <title>Orbitals</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./src/stylesheets/style.css" />
+    <title>Launcher</title>
   </head>
-  <body class='min-h-screen max-h-screen'>
+  <body class="bg-[#090d14] text-slate-100 overflow-hidden select-none">
+    <div id="viewport" class="relative w-screen h-screen">
+      <canvas id="gameCanvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
 
-    <div class="flex flex-row justify-center items-center border-b border-black">
-      <div class="flex w-full max-w-7xl h-full flex-row justify-center mx-auto sm:px-6 lg:px-8" style="height:calc(var(--vh) * 7.5)">
-        <button id="startButton" class="flex justify-center items-center mx-2 active:scale-95">
-          <img id="playPauseButton" class="w-3/4 h-3/4" src="/play.svg">
+      <!-- Top Mission Control Bar -->
+      <header class="pointer-events-none fixed top-0 left-0 right-0 z-20 p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="pointer-events-auto hud-panel flex items-center gap-3 px-3 py-1.5">
+          <span class="font-mono text-xs font-semibold tracking-[0.22em] text-sky-400">LAUNCHER</span>
+          <span class="text-slate-600">|</span>
+          <label for="missionSelect" class="sr-only">Mission</label>
+          <select
+            id="missionSelect"
+            class="bg-transparent font-mono text-xs text-slate-100 focus:outline-none cursor-pointer pr-1"
+          ></select>
+        </div>
+
+        <div class="pointer-events-auto hud-panel flex items-center gap-3 px-3 py-1.5 font-mono text-xs">
+          <span class="text-emerald-400">SPEND £0.00</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400">RUDs <strong id="rudCount" class="text-slate-100">0</strong></span>
+        </div>
+
+        <div class="pointer-events-auto hud-panel flex items-center gap-1.5 px-2 py-1 font-mono text-xs">
+          <button id="pauseBtn" type="button" class="hud-btn">PAUSE</button>
+          <button id="warpDownBtn" type="button" class="hud-btn" aria-label="Decrease time warp">−</button>
+          <span id="warpLabel" class="w-10 text-center text-sky-300">1×</span>
+          <button id="warpUpBtn" type="button" class="hud-btn" aria-label="Increase time warp">+</button>
+          <span class="text-slate-700 mx-0.5">|</span>
+          <button type="button" data-focus="craft" class="hud-btn">CRAFT</button>
+          <button type="button" data-focus="earth" class="hud-btn">EARTH</button>
+          <button type="button" data-focus="mars" class="hud-btn">MARS</button>
+          <button type="button" data-focus="system" class="hud-btn">SYS</button>
+          <span class="text-slate-700 mx-0.5">|</span>
+          <button id="resetBtn" type="button" class="hud-btn text-amber-300">RESET</button>
+          <button id="guideBtn" type="button" class="hud-btn text-sky-300" aria-label="Open flight guide">GUIDE (?)</button>
+        </div>
+      </header>
+
+      <!-- Top-Right Mission Briefing Card -->
+      <aside class="pointer-events-auto fixed top-16 right-3 z-10 hud-panel w-72 p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <h1 id="missionTitle" class="font-mono text-xs font-semibold tracking-wide text-slate-100"></h1>
+        </div>
+        <p id="missionBriefing" class="text-[11px] leading-relaxed text-slate-300"></p>
+        <p id="missionObjective" class="font-mono text-[10px] text-sky-300 border-t border-slate-800 pt-2"></p>
+        <div id="holdProgressWrap" class="hidden space-y-1">
+          <div class="text-[10px] font-mono text-emerald-400">HOLDING TARGET ORBIT…</div>
+          <div class="h-1 w-full bg-slate-800 rounded overflow-hidden">
+            <div id="holdProgressBar" class="h-full bg-emerald-400 transition-all" style="width: 0%"></div>
+          </div>
+        </div>
+        <div id="missionBest" class="font-mono text-[10px] text-slate-400"></div>
+      </aside>
+
+      <!-- Bottom-Left Telemetry Panel -->
+      <section class="pointer-events-auto fixed bottom-3 left-3 z-10 hud-panel p-3 w-72 font-mono text-[11px]">
+        <div class="text-[10px] tracking-[0.18em] text-slate-500 uppercase mb-2">Flight Telemetry</div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1">
+          <dt class="text-slate-400">SOI</dt><dd id="teleSoi" class="text-right text-slate-100">—</dd>
+          <dt class="text-slate-400">ALT</dt><dd id="teleAlt" class="text-right text-slate-100">—</dd>
+          <dt class="text-slate-400">VEL</dt><dd id="teleVel" class="text-right text-slate-100">—</dd>
+          <dt class="text-slate-400">APOAPSIS</dt><dd id="teleApo" class="text-right text-slate-100">—</dd>
+          <dt class="text-slate-400">PERIAPSIS</dt><dd id="telePer" class="text-right text-slate-100">—</dd>
+          <dt class="text-slate-400">ECC</dt><dd id="teleEcc" class="text-right text-slate-100">—</dd>
+          <dt class="text-slate-400">Δv REM</dt><dd id="teleDv" class="text-right text-sky-300">—</dd>
+          <dt class="text-slate-400">ELAPSED</dt><dd id="teleDays" class="text-right text-slate-100">—</dd>
+          <dt class="text-slate-400">MARS PHASE</dt><dd id="telePhase" class="text-right text-amber-300">—</dd>
+          <dt class="text-slate-400">CLOSEST</dt><dd id="teleApproach" class="text-right text-emerald-300">—</dd>
+        </dl>
+      </section>
+
+      <!-- Bottom-Right Flight Controls -->
+      <section class="pointer-events-auto fixed bottom-3 right-3 z-10 hud-panel p-3 w-72 space-y-2.5 font-mono text-xs">
+        <div class="flex items-center justify-between text-[10px] tracking-[0.16em] text-slate-500 uppercase">
+          <span>Guidance (SAS)</span>
+          <span>W Burn · A/D Turn · ,/. Warp</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-sas="prograde" class="hud-btn text-center">PROGRADE</button>
+          <button type="button" data-sas="retrograde" class="hud-btn text-center">RETRO</button>
+          <button type="button" data-sas="manual" class="hud-btn text-center">MANUAL</button>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="throttleSlider" class="text-slate-400">THROTTLE</label>
+            <span id="throttleLabel" class="text-slate-100">0%</span>
+          </div>
+          <input id="throttleSlider" type="range" min="0" max="100" value="0" class="w-full accent-sky-400 cursor-pointer" />
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <span class="text-slate-400">PROPELLANT</span>
+            <span id="fuelText" class="text-slate-100">100%</span>
+          </div>
+          <div class="h-1.5 w-full bg-slate-800 rounded overflow-hidden">
+            <div id="fuelBar" class="h-full bg-sky-400 transition-all" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <button
+          id="igniteBtn"
+          type="button"
+          class="w-full py-2 rounded border border-sky-500/40 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25 active:scale-[0.99] transition font-semibold tracking-wider text-xs"
+        >
+          HOLD TO IGNITE (W)
         </button>
-        <button id="viewButton" class="flex justify-center items-center mx-2 active:scale-95">
-          <img class="w-3/4 h-3/4" src="/eye.svg">
-        </button>
-        <button id="resetButton" class="flex justify-center items-center mx-2 active:scale-95">
-          <img class="w-3/4 h-3/4" src="/undo.svg">
-        </button>
-        <button id="nextButton" class="flex justify-center items-center mx-2 active:scale-95">
-          <img class="w-3/4 h-3/4" src="/playNext.svg">
-        </button>
-        <button id="optionsButton" class="flex justify-center items-center mx-2 active:scale-95">
-          <img class="w-3/4 h-3/4" src="/options.svg">
-        </button>
+      </section>
+
+      <!-- Outcome Modal -->
+      <div id="outcomeModal" class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="hud-panel max-w-md w-full p-5 space-y-3 border border-slate-700">
+          <div id="outcomeBadge" class="text-[11px] font-mono tracking-widest uppercase"></div>
+          <h2 id="outcomeTitle" class="font-mono text-base font-semibold text-slate-100"></h2>
+          <p id="outcomeBody" class="text-xs leading-relaxed text-slate-300"></p>
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button id="outcomeRetryBtn" type="button" class="hud-btn px-3 py-1.5">RETRY (R)</button>
+            <button id="outcomeNextBtn" type="button" class="hud-btn is-active px-3 py-1.5">NEXT MISSION</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flight Guide Modal -->
+      <div id="guideModal" class="hidden fixed inset-0 z-30 bg-black/65 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="hud-panel max-w-xl w-full max-h-[85vh] overflow-y-auto p-5 space-y-4 border border-slate-700">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <div>
+              <div class="text-[10px] font-mono tracking-[0.2em] uppercase text-sky-400">Flight Manual</div>
+              <h2 class="font-mono text-sm font-semibold text-slate-100">How Launcher Works</h2>
+            </div>
+            <button id="guideCloseBtn" type="button" class="hud-btn px-2.5 py-1">CLOSE (ESC)</button>
+          </div>
+
+          <div class="space-y-2 text-xs leading-relaxed text-slate-300">
+            <h3 class="font-mono text-[11px] uppercase tracking-wider text-slate-400">Orbital Mechanics Basics</h3>
+            <ul class="space-y-1.5 list-disc pl-4">
+              <li><strong class="text-slate-100">Burn to change the opposite side:</strong> Firing <span class="font-mono text-sky-300">PROGRADE</span> (direction of travel) raises the far side of your orbit; firing <span class="font-mono text-sky-300">RETRO</span> lowers it.</li>
+              <li><strong class="text-slate-100">Watch periapsis:</strong> If <span class="font-mono text-slate-100">PERIAPSIS</span> drops below <span class="font-mono text-slate-100">0 km</span>, your trajectory intersects the surface — resulting in a RUD (Rapid Unscheduled Disassembly).</li>
+              <li><strong class="text-slate-100">Transfers &amp; capture:</strong> Watch the dashed cyan predicted trajectory and <span class="font-mono text-emerald-300">CLOSEST</span> approach marker. Once inside the Moon or Mars SOI, switch to <span class="font-mono text-sky-300">RETRO</span> and burn near closest approach to slow down into a bound orbit.</li>
+              <li><strong class="text-slate-100">Mars launch window:</strong> An efficient Hohmann transfer to Mars opens when <span class="font-mono text-amber-300">MARS PHASE</span> is near <span class="font-mono text-amber-300">+44.5° (WINDOW)</span>. Escape Earth along Earth&apos;s orbital direction so your solar velocity adds to Earth&apos;s.</li>
+            </ul>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="font-mono text-[11px] uppercase tracking-wider text-slate-400">Controls</h3>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs">
+              <dt class="font-mono text-sky-300">W / ↑ / Hold Ignite</dt><dd class="text-slate-300">Fire main engine (or drag the Throttle slider for sustained burns)</dd>
+              <dt class="font-mono text-sky-300">P / O / M</dt><dd class="text-slate-300">SAS guidance: Prograde, Retrograde, or Manual</dd>
+              <dt class="font-mono text-sky-300">A / D or ← / →</dt><dd class="text-slate-300">Rotate spacecraft manually (switches SAS to Manual)</dd>
+              <dt class="font-mono text-sky-300">Space</dt><dd class="text-slate-300">Pause / resume simulation</dd>
+              <dt class="font-mono text-sky-300">, / . (or − / +)</dt><dd class="text-slate-300">Decrease / increase time-warp (auto-caps at 5× while burning)</dd>
+              <dt class="font-mono text-sky-300">1 / 2 / 3 / 4</dt><dd class="text-slate-300">Camera focus: Craft, Earth, Mars, or Solar System (drag to pan, scroll to zoom)</dd>
+              <dt class="font-mono text-sky-300">R / ?</dt><dd class="text-slate-300">Reset current mission / toggle this Flight Guide</dd>
+            </dl>
+          </div>
+        </div>
       </div>
     </div>
-  
-    <div id="settingsMenu" class="fixed z-10 bg-white flex flex-col justify-start content-start items-center w-full overflow-y-auto" style="display:none;height:calc(var(--vh) * 85);opacity:90%">
 
-      <div class="m-2 flex flex-col justify-center items-center">
-        <label for="schemaSelect" class="m-2">Schema:</label>
-        <select id="schemaSelect">
-          <option value=1>2 Body System</option>
-          <option value=2>2 Body with Sun, sync</option>
-          <option value=3>2 Body with Sun, async</option>
-          <option value=4>2 Body with Sun, alternating</option>
-          <option value=5>4 Body System, sync</option>
-          <option value=6>4 Body System, async</option>
-          <option value=7 selected>5 Body System, async</option>
-        </select>
-      </div>
-  
-      <div class="m-2 flex flex-col justify-center items-center">
-        <label for="checkDirection" class="m-2">Show Direction:</label>
-        <input type="checkbox" id="checkDirection" class="m-2" checked> 
-      </div>
-  
-      <div class="m-2 flex flex-col justify-center items-center">
-        <label for="checkInfo" class="m-2">Show Info:</label>
-        <input type="checkbox" id="checkInfo" class="m-2" checked> 
-      </div>
-  
-      <div id="generate" class="m-2">
-        <x-primary-button id="generateButton" class="w-24 h-12 mx-auto m-4 active:scale-95">Generate</x-primary-button>
-      </div>
-      
-    </div>
-
-    <div id="gameContainer" class="fixed w-full flex justify-center items-center" style="min-height:calc(var(--vh) * 85)">
-      <div id="gameDiv" class="flex justify-center items-center" style="min-height:calc(var(--vh) * 85)">
-        <canvas id="gameCanvas"></canvas>
-      </div>
-    </div>
-
+    <script type="module" src="./src/javascripts/main.js"></script>
   </body>
-  <script type='module' src="./src/javascripts/main.js"></script>
 </html>
