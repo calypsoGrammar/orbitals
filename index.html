@@ -41,6 +41,7 @@
           <button type="button" data-focus="system" class="hud-btn">SYS</button>
           <span class="text-slate-700 mx-0.5">|</span>
           <button id="resetBtn" type="button" class="hud-btn text-amber-300">RESET</button>
+          <button id="guideBtn" type="button" class="hud-btn text-sky-300" aria-label="Open flight guide">GUIDE (?)</button>
         </div>
       </header>
 
@@ -126,6 +127,42 @@
           <div class="flex items-center justify-end gap-2 pt-2">
             <button id="outcomeRetryBtn" type="button" class="hud-btn px-3 py-1.5">RETRY (R)</button>
             <button id="outcomeNextBtn" type="button" class="hud-btn is-active px-3 py-1.5">NEXT MISSION</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flight Guide Modal -->
+      <div id="guideModal" class="hidden fixed inset-0 z-30 bg-black/65 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="hud-panel max-w-xl w-full max-h-[85vh] overflow-y-auto p-5 space-y-4 border border-slate-700">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <div>
+              <div class="text-[10px] font-mono tracking-[0.2em] uppercase text-sky-400">Flight Manual</div>
+              <h2 class="font-mono text-sm font-semibold text-slate-100">How Orbitals Works</h2>
+            </div>
+            <button id="guideCloseBtn" type="button" class="hud-btn px-2.5 py-1">CLOSE (ESC)</button>
+          </div>
+
+          <div class="space-y-2 text-xs leading-relaxed text-slate-300">
+            <h3 class="font-mono text-[11px] uppercase tracking-wider text-slate-400">Orbital Mechanics Basics</h3>
+            <ul class="space-y-1.5 list-disc pl-4">
+              <li><strong class="text-slate-100">Burn to change the opposite side:</strong> Firing <span class="font-mono text-sky-300">PROGRADE</span> (direction of travel) raises the far side of your orbit; firing <span class="font-mono text-sky-300">RETRO</span> lowers it.</li>
+              <li><strong class="text-slate-100">Watch periapsis:</strong> If <span class="font-mono text-slate-100">PERIAPSIS</span> drops below <span class="font-mono text-slate-100">0 km</span>, your trajectory intersects the surface — resulting in a RUD (Rapid Unscheduled Disassembly).</li>
+              <li><strong class="text-slate-100">Transfers &amp; capture:</strong> Watch the dashed cyan predicted trajectory and <span class="font-mono text-emerald-300">CLOSEST</span> approach marker. Once inside the Moon or Mars SOI, switch to <span class="font-mono text-sky-300">RETRO</span> and burn near closest approach to slow down into a bound orbit.</li>
+              <li><strong class="text-slate-100">Mars launch window:</strong> An efficient Hohmann transfer to Mars opens when <span class="font-mono text-amber-300">MARS PHASE</span> is near <span class="font-mono text-amber-300">+44.5° (WINDOW)</span>. Escape Earth along Earth&apos;s orbital direction so your solar velocity adds to Earth&apos;s.</li>
+            </ul>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="font-mono text-[11px] uppercase tracking-wider text-slate-400">Controls</h3>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs">
+              <dt class="font-mono text-sky-300">W / ↑ / Hold Ignite</dt><dd class="text-slate-300">Fire main engine (or drag the Throttle slider for sustained burns)</dd>
+              <dt class="font-mono text-sky-300">P / O / M</dt><dd class="text-slate-300">SAS guidance: Prograde, Retrograde, or Manual</dd>
+              <dt class="font-mono text-sky-300">A / D or ← / →</dt><dd class="text-slate-300">Rotate spacecraft manually (switches SAS to Manual)</dd>
+              <dt class="font-mono text-sky-300">Space</dt><dd class="text-slate-300">Pause / resume simulation</dd>
+              <dt class="font-mono text-sky-300">, / . (or − / +)</dt><dd class="text-slate-300">Decrease / increase time-warp (auto-caps at 5× while burning)</dd>
+              <dt class="font-mono text-sky-300">1 / 2 / 3 / 4</dt><dd class="text-slate-300">Camera focus: Craft, Earth, Mars, or Solar System (drag to pan, scroll to zoom)</dd>
+              <dt class="font-mono text-sky-300">R / ?</dt><dd class="text-slate-300">Reset current mission / toggle this Flight Guide</dd>
+            </dl>
           </div>
         </div>
       </div>

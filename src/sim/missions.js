@@ -17,7 +17,7 @@ export const MISSIONS = [
     predictionDt: 0.14,
     predictionSteps: 220,
     briefing:
-      'SpaceX spends £50M per orbital test. You have a browser tab and £0.00. Your periapsis is skimming Earth — burn prograde near apoapsis to circularise cleanly.',
+      'A single orbital launch costs tens of millions. You have a browser tab and £0.00. Your periapsis is skimming Earth — burn prograde near apoapsis to circularise cleanly.',
     objectiveText: 'Hold a bound Earth orbit with periapsis ≥ 25, apoapsis ≤ 150, and eccentricity ≤ 0.12.',
     initialAngles: null,
     spawnMode: 'eccentric-leo',
@@ -43,7 +43,7 @@ export const MISSIONS = [
     predictionDt: 0.25,
     predictionSteps: 260,
     briefing:
-      'Apollo cost £200B adjusted for inflation. Burn prograde from Low Earth Orbit to reach the Moon, then burn retrograde inside lunar SOI to capture.',
+      'Crewed lunar programmes cost billions. Burn prograde from Low Earth Orbit to reach the Moon, then burn retrograde inside lunar SOI to capture.',
     objectiveText: 'Enter Lunar SOI and capture into a bound Moon orbit (periapsis ≥ 4 above surface).',
     initialAngles: {
       moon: 1.55,
@@ -63,7 +63,7 @@ export const MISSIONS = [
   {
     id: 'mars-race',
     code: 'M-03',
-    name: 'Beat Elon to Mars',
+    name: 'Mars Transfer & Capture',
     targetBodyId: 'mars',
     defaultFocusId: 'earth',
     defaultZoom: 0.9,
@@ -129,7 +129,7 @@ export function createSpacecraftForMission(mission) {
 export function buildFailureMessage(collision) {
   const speedKms = (collision.impactSpeed * KMS_PER_SIM_SPEED).toFixed(1);
   if (collision.body.id === 'sun') {
-    return `RUD in the Solar photosphere at ${speedKms} km/s. Even Starlink doesn't need that much heat shielding.`;
+    return `RUD in the Solar photosphere at ${speedKms} km/s. No heat shield in the budget can survive that.`;
   }
   if (collision.body.id === 'mars') {
     return `RUD on Mars at ${speedKms} km/s — lithobraking is not an approved orbital capture manoeuvre. Burn retrograde earlier inside Mars SOI.`;

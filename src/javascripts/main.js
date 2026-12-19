@@ -103,6 +103,10 @@ function bindKeyboardControls(simulation, camera, hud) {
     } else if (key === '4') {
       camera.setFocus('system', 0.055);
       hud.updateFocusButtons();
+    } else if (key === '?') {
+      hud.toggleGuide();
+    } else if (event.key === 'Escape') {
+      hud.closeGuide();
     }
   });
 

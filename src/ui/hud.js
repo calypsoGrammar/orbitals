@@ -30,6 +30,9 @@ export class HudController {
       warpUpBtn: document.getElementById('warpUpBtn'),
       warpLabel: document.getElementById('warpLabel'),
       resetBtn: document.getElementById('resetBtn'),
+      guideBtn: document.getElementById('guideBtn'),
+      guideModal: document.getElementById('guideModal'),
+      guideCloseBtn: document.getElementById('guideCloseBtn'),
       focusButtons: Array.from(document.querySelectorAll('[data-focus]')),
       sasButtons: Array.from(document.querySelectorAll('[data-sas]')),
       throttleSlider: document.getElementById('throttleSlider'),
@@ -98,6 +101,20 @@ export class HudController {
 
     this.el.resetBtn.addEventListener('click', () => {
       this.startMission(this.simulation.mission.id);
+    });
+
+    this.el.guideBtn.addEventListener('click', () => {
+      this.toggleGuide();
+    });
+
+    this.el.guideCloseBtn.addEventListener('click', () => {
+      this.closeGuide();
+    });
+
+    this.el.guideModal.addEventListener('click', (event) => {
+      if (event.target === this.el.guideModal) {
+        this.closeGuide();
+      }
     });
 
     for (const btn of this.el.focusButtons) {
@@ -239,5 +256,13 @@ export class HudController {
     this.el.outcomeBody.textContent = message;
     this.el.outcomeNextBtn.classList.toggle('hidden', !isSuccess);
     this.el.outcomeModal.classList.remove('hidden');
+  }
+
+  toggleGuide() {
+    this.el.guideModal.classList.toggle('hidden');
+  }
+
+  closeGuide() {
+    this.el.guideModal.classList.add('hidden');
   }
 }
