@@ -26,7 +26,7 @@ export function loadProgress(storage = typeof window !== 'undefined' ? window.lo
           : {},
     };
   } catch (error) {
-    console.warn('Orbitals: unable to read saved progress from localStorage.', error);
+    console.warn('Launcher: unable to read saved progress from localStorage.', error);
     return { ...DEFAULT_PROGRESS, completedMissions: {} };
   }
 }
@@ -43,7 +43,7 @@ export function saveProgress(
     storage.setItem(STORAGE_KEY, JSON.stringify(progress));
     return true;
   } catch (error) {
-    console.warn('Orbitals: unable to persist progress to localStorage.', error);
+    console.warn('Launcher: unable to persist progress to localStorage.', error);
     return false;
   }
 }
