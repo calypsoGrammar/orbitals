@@ -1,3 +1,22 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+  .hud-panel {
+    background-color: rgba(13, 19, 31, 0.86);
+    @apply backdrop-blur-sm border border-slate-800 rounded-md shadow-lg;
+  }
+
+  .hud-btn {
+    @apply px-2 py-1 rounded text-[11px] font-mono text-slate-300 bg-slate-900/70 border border-slate-800 hover:border-slate-600 hover:text-white transition cursor-pointer;
+  }
+
+  .hud-btn.is-active {
+    @apply bg-sky-500/20 border-sky-400/60 text-sky-200;
+  }
+
+  #igniteBtn.is-burning {
+    @apply bg-amber-500/25 border-amber-400/70 text-amber-200;
+  }
+}
