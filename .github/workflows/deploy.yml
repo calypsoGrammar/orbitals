@@ -42,7 +42,7 @@ jobs:
       required_checks: |
         build
       project_name: orbitals
-      site_url: https://orbitals.calypsogrammar.com
+      site_url: https://launcher.calypsogrammar.com
       # Served at the root of its own subdomain, so the build's base is / (vite.config.js keeps the old
       # GitHub Pages path for local checks).
       build_command: |
